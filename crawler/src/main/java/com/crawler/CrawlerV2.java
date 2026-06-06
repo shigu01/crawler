@@ -8,17 +8,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.io.IOException;
 
 public class CrawlerV2 {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
         String targetUrl = "https://www.rakuten.co.jp"; // クローリング対象のURL
         String imgDir = "images"; // 画像保存用のフォルダ
         String cssDir = "css"; // CSS保存用のフォルダ
 
-        try {
-            //フォルダの作成
-            Files.createDirectories(Paths.get(imgDir));
-            Files.createDirectories(Paths.get(cssDir));
+            //Files.createDirectories(Paths.get(cssDir));
 
             System.out.println("接続中...");
             Document doc = Jsoup.connect(targetUrl).get(); //対象URLに接続してHTMLを取得
@@ -26,35 +24,8 @@ public class CrawlerV2 {
             System.out.println("成功、リソースをダウンロード中...\n");
 
             //画像のダウンロードと書き換え
-            System.out.println("---[画像]---");
-            Elements images = doc.select("img"); // imgタグを全て取得
-            int imgCount = 1;
-            for (Element img : images) {
-                String imageUrl = img.absUrl("src"); // 絶対URLを取得
-                if (imageUrl.isEmpty() || imageUrl.startsWith("data:")) continue; // srcが空、もしくはdata URIの場合はスキップ
-
-                // 拡張子の判別
-                String ext = ".png";
-                if (imageUrl.contains(".")) {
-                    ext = imageUrl.substring(imageUrl.lastIndexOf(".")); // 拡張子を取得
-                    if (ext.contains("?")) {
-                        ext = ext.substring(0, ext.indexOf("?")); // クエリパラメータがある場合は除去
-                    }
-                }
-
-                String localFileName = "image_" + imgCount + ext; // ローカルファイル名を生成
-                Path localFilePath = Paths.get(imgDir, localFileName); // ローカルファイルのパスを生成
-
-                System.out.println("IMAGE [" + imgCount + "/" + images.size() + "] ダウンロード中: " + imageUrl);
-                boolean success = FileDownloader.downloadFile(imageUrl, localFilePath); // 画像をダウンロードしてローカルに保存
-
-                if (success) {
-                    //HTML内の src をローカルパスに書き換え
-                    img.attr("src", imgDir + "/" + localFileName);
-                    imgCount++;
-                }
-                //Thread.sleep(100); // サーバーへの負荷を減らすために少し待機
-            }
+            ImageProcessor imageProcessor = new ImageProcessor(imgDir);
+            imageProcessor.processImage(doc);
 
             //CSSのダウンロードと書き換え
             System.out.println("---[CSS]---");
@@ -88,9 +59,6 @@ public class CrawlerV2 {
             System.out.println("・CSS: " + Paths.get(cssDir).toAbsolutePath());
             System.out.println("・IMAGE: " + Paths.get(imgDir).toAbsolutePath());
 
-        } catch (Exception e) {
-            System.out.println("エラーが発生しました。");
-            e.printStackTrace();
-        }
+        
     }
 }
