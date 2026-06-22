@@ -37,6 +37,7 @@ public class ImageProcessor {
                 continue; // srcが空、もしくはdata URIの場合はスキップ
             }
 
+            //拡張子の判別
             String ext = IdentifyFileExtention(imageUrl);
 
             String localFileName = "image_" + imgCount + ext; // ローカルファイル名を生成
