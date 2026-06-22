@@ -41,9 +41,9 @@ public class JsProcessor {
 
             if (success) {
                 // HTML内のパスをローカルの保存先に書き換える
-                System.out.println("ダウンロード成功: " + localFilePath + " に保存\n");
+                System.out.println("ダウンロード成功: " + localFilePath + " に保存");
                 synchronized (doc) { // 同期化してスレッドセーフにする
-                    script.attr("src", saveDir + "/" + localFileName);
+                    script.attr("src", "js/" + localFileName);
                 }
             }
         });

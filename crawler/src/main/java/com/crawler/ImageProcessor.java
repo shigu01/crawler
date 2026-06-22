@@ -47,9 +47,9 @@ public class ImageProcessor {
 
             if (success) {
                 //HTML内の src をローカルパスに書き換え
-                System.out.println("ダウンロード成功: " + localFilePath + " に保存\n");
+                System.out.println("ダウンロード成功: " + localFilePath + " に保存");
                 synchronized (doc) { // 同期化してスレッドセーフにする
-                    img.attr("src", saveDir + "/" + localFileName);
+                    img.attr("src", "images/" + localFileName);
                 }
             }
         });

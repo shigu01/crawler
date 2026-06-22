@@ -51,10 +51,10 @@ public class CrawlController {
             new JsProcessor(pageDir + "/js").processJs(doc);
 
             // このページのHTMLを保存
-            System.out.println("\nHTMLを保存中: " + pageDir + "/index.html");
+            System.out.println("HTMLを保存中: " + pageDir + "/index.html");
             Path htmlPath = Paths.get(pageDir + "/index.html");
             Files.writeString(htmlPath, doc.outerHtml(), StandardCharsets.UTF_8);
-            System.out.println("\n保存成功: " + htmlPath);
+            System.out.println("保存成功: " + htmlPath);
 
             // 次のリンクを再帰的にクローリング
             crawlLinks(doc, currentDepth, maxDepth);
