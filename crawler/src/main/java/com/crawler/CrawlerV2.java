@@ -13,12 +13,13 @@ public class CrawlerV2 {
         String targetUrl = "https://www.rakuten.co.jp"; // クローリング対象のURL
         String imgDir = "images"; // 画像保存用のフォルダ
         String cssDir = "css"; // CSS保存用のフォルダ
+        String jsDir = "js"; // JS保存用のフォルダ
 
-        crawl(targetUrl, imgDir, cssDir);
+        crawl(targetUrl, imgDir, cssDir, jsDir);
 
     }
 
-    public static void crawl(String targetUrl, String imgDir, String cssDir) throws IOException {
+    public static void crawl(String targetUrl, String imgDir, String cssDir, String jsDir) throws IOException {
         System.out.println("接続中...");
             Document doc = Jsoup.connect(targetUrl).userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36").get(); //対象URLに接続してHTMLを取得
 
@@ -32,6 +33,10 @@ public class CrawlerV2 {
             CssProcessor cssProcessor = new CssProcessor(cssDir);
             cssProcessor.processCss(doc);
 
+            //JSのダウンロードと書き換え
+            JsProcessor jsProcessor = new JsProcessor(jsDir);
+            jsProcessor.processJs(doc);
+
             //HTMLの保存
             Path htmlPath = Paths.get("index.html"); // 保存するHTMLファイルのパスを生成
             Files.writeString(htmlPath, doc.outerHtml(), StandardCharsets.UTF_8); // HTML全体を文字列として保存
@@ -40,6 +45,7 @@ public class CrawlerV2 {
             //保存したファイルのパスを表示
             System.out.println("・HTML: " + htmlPath.toAbsolutePath());
             System.out.println("・CSS: " + Paths.get(cssDir).toAbsolutePath());
+            System.out.println("・JS: " + Paths.get(jsDir).toAbsolutePath());
             System.out.println("・IMAGE: " + Paths.get(imgDir).toAbsolutePath());
     }
 }

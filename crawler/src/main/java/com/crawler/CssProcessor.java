@@ -24,6 +24,7 @@ public class CssProcessor {
             System.out.println("imagesフォルダの作成に失敗: " + e.getMessage() + "\n");
             return;
         }
+
         Elements links = doc.select("link[rel=stylesheet]"); // linkタグのうち、rel="stylesheet"のものを全て取得
         int cssCount = 1;
 
@@ -40,6 +41,7 @@ public class CssProcessor {
 
             if (success) {
                 //HTML内の href をローカルパスに書き換え
+                System.out.println("ダウンロード成功: " + localFilePath + " に保存\n");
                 link.attr("href", saveDir + "/" + localFileName);
                 cssCount++;
             }

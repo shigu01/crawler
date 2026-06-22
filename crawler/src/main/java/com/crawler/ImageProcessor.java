@@ -9,7 +9,7 @@ import java.nio.file.Paths;
 import java.io.IOException;
 
 public class ImageProcessor {
-    private String saveDir;
+    private final String saveDir;
     
     public ImageProcessor(String saveDir) {
         this.saveDir = saveDir;
@@ -24,11 +24,12 @@ public class ImageProcessor {
             System.out.println("imagesフォルダの作成に失敗: " + e.getMessage() + "\n");
             return;
         }
+        
+        Elements images = doc.select("img"); // imgタグを全て取得
+        int imgCount = 1;
 
         //画像のダウンロードと書き換え
         System.out.println("---[画像]---");
-        Elements images = doc.select("img"); // imgタグを全て取得
-        int imgCount = 1;
         for (Element img : images) {
             String imageUrl = img.absUrl("src"); // 絶対URLを取得
             if (imageUrl.isEmpty() || imageUrl.startsWith("data:")) 
