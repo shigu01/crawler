@@ -1,3 +1,5 @@
+crawl_output/
+
 *.css
 *.js
 *.html
