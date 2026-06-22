@@ -1,7 +1,6 @@
 package com.crawler;
 
 import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,36 +23,36 @@ public class ImageProcessor {
             System.out.println("imagesフォルダの作成に失敗: " + e.getMessage() + "\n");
             return;
         }
-        
+
         Elements images = doc.select("img"); // imgタグを全て取得
-        int imgCount = 1;
 
         //画像のダウンロードと書き換え
         System.out.println("---[画像]---");
-        for (Element img : images) {
+        images.parallelStream().forEach(img -> {
             String imageUrl = img.absUrl("src"); // 絶対URLを取得
             if (imageUrl.isEmpty() || imageUrl.startsWith("data:")) 
             {
                 System.out.println("srcが空、もしくはdata URIのためスキップ: " + imageUrl);
-                continue; // srcが空、もしくはdata URIの場合はスキップ
+                return; // srcが空、もしくはdata URIの場合はスキップ
             }
 
             //拡張子の判別
             String ext = IdentifyFileExtention(imageUrl);
 
-            String localFileName = "image_" + imgCount + ext; // ローカルファイル名を生成
+            String localFileName = "image_" + Math.abs(imageUrl.hashCode()) + ext; // ローカルファイル名を生成
             Path localFilePath = Paths.get(saveDir, localFileName); // ローカルファイルのパスを生成
 
-            System.out.println("IMAGE [" + imgCount + "/" + images.size() + "] ダウンロード中: " + imageUrl);
+            System.out.println("IMAGE [" + Math.abs(imageUrl.hashCode()) + "/" + images.size() + "] ダウンロード中: " + imageUrl);
             boolean success = FileDownloader.downloadFile(imageUrl, localFilePath); // 画像をダウンロードしてローカルに保存
 
             if (success) {
                 //HTML内の src をローカルパスに書き換え
                 System.out.println("ダウンロード成功: " + localFilePath + " に保存\n");
-                img.attr("src", saveDir + "/" + localFileName);
-                imgCount++;
+                synchronized (doc) { // 同期化してスレッドセーフにする
+                    img.attr("src", saveDir + "/" + localFileName);
+                }
             }
-        }
+        });
     }
 
     // 拡張子の判別

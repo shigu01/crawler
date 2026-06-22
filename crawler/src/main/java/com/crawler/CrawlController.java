@@ -25,7 +25,7 @@ public class CrawlController {
 
     public void start(String startUrl, int maxDepth) {
         System.out.println("クローリングを開始します。最大階層: " + maxDepth);
-        crawl(startUrl, 0, maxDepth); // 最初の深さ0でクローリング開始
+        crawl(startUrl, 1, maxDepth); // 最初の深さ1でクローリング開始
         System.out.println("\nすべての巡回クローリングが完了しました。");
     }
 
@@ -51,8 +51,10 @@ public class CrawlController {
             new JsProcessor(pageDir + "/js").processJs(doc);
 
             // このページのHTMLを保存
+            System.out.println("\nHTMLを保存中: " + pageDir + "/index.html");
             Path htmlPath = Paths.get(pageDir + "/index.html");
             Files.writeString(htmlPath, doc.outerHtml(), StandardCharsets.UTF_8);
+            System.out.println("\n保存成功: " + htmlPath);
 
             // 次のリンクを再帰的にクローリング
             crawlLinks(doc, currentDepth, maxDepth);
