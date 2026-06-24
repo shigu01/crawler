@@ -24,6 +24,9 @@ public class FileDownloader {
             conn.setReadTimeout(30000); // サーバーからデータを受信するまでの制限時間（30秒）
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
 
+            conn.setRequestProperty("Referer", "https://www.rakuten.co.jp/");
+            conn.setRequestProperty("Accept", "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8");
+
             int responseCode = conn.getResponseCode(); // HTTPレスポンスコードを取得
             if (responseCode != HttpURLConnection.HTTP_OK) { // レスポンスコードが200(OK)でない場合は失敗
                 System.out.println("サーバーがエラーを返しました (HTTP " + responseCode + "): " + urlStr + "\n");

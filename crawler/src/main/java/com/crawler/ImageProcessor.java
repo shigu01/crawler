@@ -56,14 +56,19 @@ public class ImageProcessor {
     }
 
     // 拡張子の判別
-    private String IdentifyFileExtention(String url) {
-        String ext = ".png"; // デフォルトの拡張子をpngに設定
-        if (url.contains(".")) {
-            ext = url.substring(url.lastIndexOf(".")); // 拡張子を取得
-            if (ext.contains("?")) {
-                ext = ext.substring(0, ext.indexOf("?")); // クエリパラメータがある場合は除去
-            }
+    public static String IdentifyFileExtention(String url) {
+        // クエリパラメータ（?以降）やハッシュ（#以降）を削除
+        String cleanUrl = url.split("\\?")[0].split("#")[0];
+        
+        // パスの最後のスラッシュ以降（ファイル名部分）を取得
+        int lastSlashIndex = cleanUrl.lastIndexOf("/");
+        String fileName = (lastSlashIndex >= 0) ? cleanUrl.substring(lastSlashIndex + 1) : cleanUrl;
+        
+        // ファイル名の中から拡張子を取得
+        int lastDotIndex = fileName.lastIndexOf(".");
+        if (lastDotIndex > 0) {
+            return fileName.substring(lastDotIndex); // 例: .png, .jpg, .svg
         }
-        return ext;
+        return ".png"; // 拡張子が見つからない場合のデフォルト
     }
 }

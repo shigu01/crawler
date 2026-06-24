@@ -16,7 +16,7 @@ public class CrawlController {
     private final Set<String> visitedUrls = new HashSet<>(); // 訪問済みURLのセット
 
     //private final String targetDomain; // 外部サイトへのリンクを判断するためのドメイン情報
-    private final String baseOutputDir = "crawl_output"; // 全データ保存先ルート
+    private final String baseOutputDir = "crawl_output2"; // 全データ保存先ルート
 
     public CrawlController(String startUrl) {
         // 開始URLからドメインを抜き出して記憶
@@ -45,12 +45,44 @@ public class CrawlController {
             Path pageDir = htmlPath.getParent(); // 親フォルダのパスを取得
             Files.createDirectories(pageDir);
 
+            doc.select("picture > source").remove();
+            doc.select("img[srcset]").removeAttr("srcset");
+
+            for (Element img : doc.select("img")) {
+                String realImageUrl = "";
+                
+                // 楽天や他サイトで使われやすい遅延読み込み属性をすべて網羅
+                String[] lazyAttributes = {"data-original", "data-src", "data-lazy-src", "lazy-src", "data-src-retina", "data-lazy"};
+                for (String attr : lazyAttributes) {
+                    if (img.hasAttr(attr)) {
+                        if (realImageUrl.isEmpty()) {
+                            realImageUrl = img.absUrl(attr); // 最初の有効なURLを取得
+                        }
+                        // 【重要】後からJavaScriptがローカルパスを上書きしてリンク切れを起こすのを防ぐため、属性ごと削除する
+                        img.removeAttr(attr); 
+                    }
+                }
+                
+                // どの属性も無ければ、通常のsrcを取得
+                if (realImageUrl.isEmpty() && img.hasAttr("src")) {
+                    realImageUrl = img.absUrl("src");
+                }
+                
+                // 本物のURLをsrc属性にセット
+                if (!realImageUrl.isEmpty()) {
+                    img.attr("src", realImageUrl);
+                }
+            }
+
             // 画像、CSS、JSの処理
             new ImageProcessor(pageDir.resolve("images").toString()).processImage(doc);
             new CssProcessor(pageDir.resolve("css").toString()).processCss(doc);
             new JsProcessor(pageDir.resolve("js").toString()).processJs(doc);
 
             crawlAndRewriteLinks(doc, url, currentDepth, maxDepth); // リンクの書き換えと次のページのクローリング
+
+            //doc.select("script").remove();
+            doc.select("a[onclick]").removeAttr("onclick");
         
             // このページのHTMLを保存
             System.out.println("HTMLを保存中: " + htmlPath);
