@@ -68,7 +68,7 @@ public class CssProcessor {
                             String absoluteAssetUrl = baseUri.resolve(extractedUrl).toString();
                             
                             // アセット用のローカルファイル名を生成
-                            String assetFileName = "asset_" + Math.abs(absoluteAssetUrl.hashCode()) + ImageProcessor.IdentifyFileExtention(absoluteAssetUrl);
+                            String assetFileName = "asset_" + Math.abs(absoluteAssetUrl.hashCode()) + FileExtention.IdentifyFileExtention(absoluteAssetUrl);
                             Path assetLocalPath = Paths.get(saveDir, assetFileName);
 
                             System.out.println("CSSアセット取得中: " + absoluteAssetUrl);

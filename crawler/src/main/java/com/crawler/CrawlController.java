@@ -16,7 +16,7 @@ public class CrawlController {
     private final Set<String> visitedUrls = new HashSet<>(); // 訪問済みURLのセット
 
     //private final String targetDomain; // 外部サイトへのリンクを判断するためのドメイン情報
-    private final String baseOutputDir = "crawl_output2"; // 全データ保存先ルート
+    private final String baseOutputDir = "crawl_output"; // 全データ保存先ルート
 
     public CrawlController(String startUrl) {
         // 開始URLからドメインを抜き出して記憶
