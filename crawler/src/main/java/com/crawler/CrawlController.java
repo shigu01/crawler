@@ -77,8 +77,12 @@ public class CrawlController {
     private Path getLocalHtmlPath(String urlStr) {
         try {
             java.net.URI uri = new java.net.URI(urlStr); // URLをURIに変換
-            String pathStr = uri.getPath(); // パス部分を取得
+            String host = uri.getHost(); // ドメイン部分を取得
+            if (host == null) {
+                host = "unknown_domain"; // ドメインが取得できない場合のデフォルト値
+            }
 
+            String pathStr = uri.getPath(); // パス部分を取得
             // パスが空、またはスラッシュだけの場合は index.html にする
             if (pathStr == null || pathStr.isEmpty() || pathStr.equals("/")) {
                 pathStr = "/index.html";
@@ -94,10 +98,10 @@ public class CrawlController {
                 pathStr = pathStr.substring(1);
             }
 
-            return Paths.get(baseOutputDir, pathStr); // ベースディレクトリとURLのパスを組み合わせてローカルの保存先パスを生成
+            return Paths.get(baseOutputDir, host, pathStr); // ベースディレクトリとURLのパスを組み合わせてローカルの保存先パスを生成
 
         } catch (Exception e) {
-            return Paths.get(baseOutputDir, "error.html");
+            return Paths.get(baseOutputDir, "error", "error.html");
         }
     }
 
