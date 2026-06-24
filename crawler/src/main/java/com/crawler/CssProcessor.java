@@ -34,7 +34,7 @@ public class CssProcessor {
             String localFileName = "style_" + Math.abs(cssUrl.hashCode()) + ".css"; // ローカルファイル名を生成
             Path localFilePath = Paths.get(saveDir, localFileName); // ローカルファイルのパスを生成
 
-            System.out.println("CSS [" + Math.abs(cssUrl.hashCode()) + "/" + links.size() + "] ダウンロード中: " + cssUrl);
+            System.out.println("CSS [" + Math.abs(cssUrl.hashCode()) + "] ダウンロード中: " + cssUrl);
             boolean success = FileDownloader.downloadFile(cssUrl, localFilePath); // CSSをダウンロードしてローカルに保存
 
             if (success) {

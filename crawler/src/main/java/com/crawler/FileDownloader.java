@@ -19,6 +19,9 @@ public class FileDownloader {
             URI uri = new URI(urlStr); // URLをURIに変換
             URL url = uri.toURL(); // URIをURLに変換
             HttpURLConnection conn = (HttpURLConnection) url.openConnection(); // URLに接続
+
+            conn.setConnectTimeout(10000); // サーバーに繋がるまでの制限時間（10秒）
+            conn.setReadTimeout(30000); // サーバーからデータを受信するまでの制限時間（30秒）
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
 
             int responseCode = conn.getResponseCode(); // HTTPレスポンスコードを取得

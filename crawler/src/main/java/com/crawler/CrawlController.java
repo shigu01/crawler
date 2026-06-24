@@ -116,7 +116,7 @@ public class CrawlController {
 
             if (nextUrl.isEmpty()) continue;
 
-            // 巡回対象の場合だけ、未来のローカルパスを計算して書き換える
+            // 巡回対象の場合だけ、ローカルパスを計算して書き換える
             //if (nextUrl.contains(targetDomain)) {
                 Path nextHtmlPath = getLocalHtmlPath(nextUrl);
                 Path relativePath = currentFolder.relativize(nextHtmlPath); // 現在のHTMLから見た、次のHTMLへの相対パスを計算

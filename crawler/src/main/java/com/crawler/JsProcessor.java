@@ -35,7 +35,7 @@ public class JsProcessor {
             String localFileName = "script_" + Math.abs(jsUrl.hashCode()) + ".js";
             Path localFilePath = Paths.get(saveDir, localFileName);
 
-            System.out.println("JS [" + Math.abs(jsUrl.hashCode()) + "/" + scripts.size() + "] ダウンロード中: " + jsUrl);
+            System.out.println("JS [" + Math.abs(jsUrl.hashCode()) + "] ダウンロード中: " + jsUrl);
             
             boolean success = FileDownloader.downloadFile(jsUrl, localFilePath);
 

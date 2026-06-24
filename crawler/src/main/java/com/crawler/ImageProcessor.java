@@ -42,7 +42,7 @@ public class ImageProcessor {
             String localFileName = "image_" + Math.abs(imageUrl.hashCode()) + ext; // ローカルファイル名を生成
             Path localFilePath = Paths.get(saveDir, localFileName); // ローカルファイルのパスを生成
 
-            System.out.println("IMAGE [" + Math.abs(imageUrl.hashCode()) + "/" + images.size() + "] ダウンロード中: " + imageUrl);
+            System.out.println("IMAGE [" + Math.abs(imageUrl.hashCode()) + "] ダウンロード中: " + imageUrl);
             boolean success = FileDownloader.downloadFile(imageUrl, localFilePath); // 画像をダウンロードしてローカルに保存
 
             if (success) {
