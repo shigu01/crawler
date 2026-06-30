@@ -25,7 +25,7 @@ public class CrawlController {
 
     public void start(String startUrl, int maxDepth) {
         System.out.println("クローリングを開始します。最大階層: " + maxDepth);
-        crawl(startUrl, 1, maxDepth); // 最初の深さ1でクローリング開始
+        crawl(startUrl, 0, maxDepth); // 最初の深さ0でクローリング開始
         System.out.println("\nすべての巡回クローリングが完了しました。");
     }
 
@@ -51,14 +51,14 @@ public class CrawlController {
             for (Element img : doc.select("img")) {
                 String realImageUrl = "";
                 
-                // 楽天や他サイトで使われやすい遅延読み込み属性をすべて網羅
+                // 遅延読み込み属性をすべて網羅
                 String[] lazyAttributes = {"data-original", "data-src", "data-lazy-src", "lazy-src", "data-src-retina", "data-lazy"};
                 for (String attr : lazyAttributes) {
                     if (img.hasAttr(attr)) {
                         if (realImageUrl.isEmpty()) {
                             realImageUrl = img.absUrl(attr); // 最初の有効なURLを取得
                         }
-                        // 【重要】後からJavaScriptがローカルパスを上書きしてリンク切れを起こすのを防ぐため、属性ごと削除する
+                        // 後からJavaScriptがローカルパスを上書きしてリンク切れを起こすのを防ぐため、属性ごと削除する
                         img.removeAttr(attr); 
                     }
                 }
