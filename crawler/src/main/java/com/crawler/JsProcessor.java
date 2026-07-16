@@ -26,7 +26,7 @@ public class JsProcessor {
 
         Elements scripts = doc.select("script[src]"); //[src]を付けることで、外部JSファイルを読み込んでいるタグだけを抽出する
 
-        System.out.println("\n--- [JavaScriptファイルの処理] ---");
+        //System.out.println("\n--- [JavaScriptファイルの処理] ---");
         scripts.parallelStream().forEach(script -> {
             String jsUrl = script.absUrl("src"); // 絶対URLを取得
             if (jsUrl.isEmpty()) return; // srcが空の場合はスキップ
@@ -35,13 +35,13 @@ public class JsProcessor {
             String localFileName = "script_" + Math.abs(jsUrl.hashCode()) + ".js";
             Path localFilePath = Paths.get(saveDir, localFileName);
 
-            System.out.println("JS [" + Math.abs(jsUrl.hashCode()) + "] ダウンロード中: " + jsUrl);
+            //System.out.println("JS [" + Math.abs(jsUrl.hashCode()) + "] ダウンロード中: " + jsUrl);
             
             boolean success = FileDownloader.downloadFile(jsUrl, localFilePath);
 
             if (success) {
                 // HTML内のパスをローカルの保存先に書き換える
-                System.out.println("ダウンロード成功: " + localFilePath + " に保存");
+                //System.out.println("ダウンロード成功: " + localFilePath + " に保存");
                 synchronized (doc) { // 同期化してスレッドセーフにする
                     script.attr("src", "js/" + localFileName);
                 }

@@ -30,7 +30,7 @@ public class CssProcessor {
 
         Elements links = doc.select("link[rel=stylesheet]"); // linkタグのうち、rel="stylesheet"のものを全て取得
 
-        System.out.println("---[CSS]---");
+        //System.out.println("---[CSS]---");
         links.parallelStream().forEach(link -> {
             String cssUrl = link.absUrl("href"); // 絶対URLを取得
             if (cssUrl.isEmpty()) return; // hrefが空の場合はスキップ
@@ -38,11 +38,11 @@ public class CssProcessor {
             String localFileName = "style_" + Math.abs(cssUrl.hashCode()) + ".css"; // ローカルファイル名を生成
             Path localFilePath = Paths.get(saveDir, localFileName); // ローカルファイルのパスを生成
 
-            System.out.println("CSS [" + Math.abs(cssUrl.hashCode()) + "] ダウンロード中: " + cssUrl);
+            //System.out.println("CSS [" + Math.abs(cssUrl.hashCode()) + "] ダウンロード中: " + cssUrl);
             boolean success = FileDownloader.downloadFile(cssUrl, localFilePath); // CSSをダウンロードしてローカルに保存
 
             if (success) {
-                System.out.println("ダウンロード成功: " + localFilePath + " に保存");
+                //System.out.println("ダウンロード成功: " + localFilePath + " に保存");
                 
                 try {
                     String cssContent = Files.readString(localFilePath, StandardCharsets.UTF_8);
@@ -71,7 +71,7 @@ public class CssProcessor {
                             String assetFileName = "asset_" + Math.abs(absoluteAssetUrl.hashCode()) + FileExtention.IdentifyFileExtention(absoluteAssetUrl);
                             Path assetLocalPath = Paths.get(saveDir, assetFileName);
 
-                            System.out.println("CSSアセット取得中: " + absoluteAssetUrl);
+                            //System.out.println("CSSアセット取得中: " + absoluteAssetUrl);
                             if (FileDownloader.downloadFile(absoluteAssetUrl, assetLocalPath)) {
                                 // ダウンロードに成功したら、CSS内のパスを同じフォルダ内のローカル名に書き換える
                                 String replacement = "url('" + assetFileName + "')";
@@ -90,7 +90,7 @@ public class CssProcessor {
                     Files.writeString(localFilePath, modifiedCss.toString(), StandardCharsets.UTF_8);
 
                 } catch (Exception e) {
-                    System.out.println("CSS内部の解析・書き換えに失敗しました: " + e.getMessage());
+                    //System.out.println("CSS内部の解析・書き換えに失敗しました: " + e.getMessage());
                 }
 
                 // HTML内の href をローカルパスに書き換え

@@ -9,14 +9,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.HashSet;
 import java.util.Set;
 
 public class CrawlController {
-    private final Set<String> visitedUrls = new HashSet<>(); // 訪問済みURLのセット
+    private final Set<String> visitedUrls = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     //private final String targetDomain; // 外部サイトへのリンクを判断するためのドメイン情報
-    private final String baseOutputDir = "crawl_output"; // 全データ保存先ルート
+    private final String baseOutputDir = "crawl_output2"; // 全データ保存先ルート
 
     public CrawlController(String startUrl) {
         // 開始URLからドメインを抜き出して記憶
@@ -32,10 +31,10 @@ public class CrawlController {
     public void crawl(String url, int currentDepth, int maxDepth) {
         if (currentDepth > maxDepth) return; // 深さ制限を超えたら終了
         if (visitedUrls.contains(url)) return; // すでに訪問したURLはスキップ
+        visitedUrls.add(url); // 訪問済みURLに追加
         //if (!url.contains(targetDomain)) return; // 外部サイトへのリンクはスキップ
 
         System.out.println("[" + currentDepth + "/" + maxDepth + "] クローリング中: " + url);
-        visitedUrls.add(url); // 訪問済みURLに追加
 
         try {
             Document doc = Jsoup.connect(url).userAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36").get();
@@ -143,16 +142,15 @@ public class CrawlController {
         Path currentHtmlPath = getLocalHtmlPath(currentUrl);
         Path currentFolder = currentHtmlPath.getParent(); // 今のHTMLが置かれているフォルダ
 
-        for (Element link : links) {
+        links.parallelStream().forEach(link -> {
             String nextUrl = link.absUrl("href");
 
             if (nextUrl.contains("#")) {
-                nextUrl = nextUrl.substring(0, nextUrl.indexOf("#"));
+                nextUrl = nextUrl.substring(0, nextUrl.indexOf("#")); // アンカーリンクを削除
             }
 
-            if (nextUrl.isEmpty()) continue;
+            if (nextUrl.isEmpty()) return; // hrefが空の場合はスキップ
 
-            // 巡回対象の場合だけ、ローカルパスを計算して書き換える
             //if (nextUrl.contains(targetDomain)) {
                 Path nextHtmlPath = getLocalHtmlPath(nextUrl);
                 Path relativePath = currentFolder.relativize(nextHtmlPath); // 現在のHTMLから見た、次のHTMLへの相対パスを計算
@@ -168,6 +166,6 @@ public class CrawlController {
                 // 次のページのクローリングへ進む
                 crawl(nextUrl, currentDepth + 1, maxDepth);
             //}
-        }
+        });
     }
 }

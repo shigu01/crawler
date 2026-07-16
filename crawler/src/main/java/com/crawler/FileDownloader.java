@@ -20,8 +20,8 @@ public class FileDownloader {
             URL url = uri.toURL(); // URIをURLに変換
             HttpURLConnection conn = (HttpURLConnection) url.openConnection(); // URLに接続
 
-            conn.setConnectTimeout(10000); // サーバーに繋がるまでの制限時間（10秒）
-            conn.setReadTimeout(30000); // サーバーからデータを受信するまでの制限時間（30秒）
+            conn.setConnectTimeout(3000); // サーバーに繋がるまでの制限時間（3秒）
+            conn.setReadTimeout(5000); // サーバーからデータを受信するまでの制限時間（5秒）
             conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
 
             conn.setRequestProperty("Referer", "https://www.rakuten.co.jp/");
@@ -29,7 +29,7 @@ public class FileDownloader {
 
             int responseCode = conn.getResponseCode(); // HTTPレスポンスコードを取得
             if (responseCode != HttpURLConnection.HTTP_OK) { // レスポンスコードが200(OK)でない場合は失敗
-                System.out.println("サーバーがエラーを返しました (HTTP " + responseCode + "): " + urlStr + "\n");
+                //System.out.println("サーバーがエラーを返しました (HTTP " + responseCode + "): " + urlStr + "\n");
                 return false;
             }
 
@@ -47,11 +47,11 @@ public class FileDownloader {
             return true; // すべて成功したら true を返す
 
         } catch (URISyntaxException | MalformedURLException e) {
-            System.out.println("URLの形式が正しくありません: " + urlStr + e.getMessage() + "\n");
+            //System.out.println("URLの形式が正しくありません: " + urlStr + e.getMessage() + "\n");
             return false;
             
         } catch (IOException e) {
-            System.out.println("通信またはファイル保存に失敗しました: " + e.getMessage() + "\n");
+            //System.out.println("通信またはファイル保存に失敗しました: " + e.getMessage() + "\n");
             return false;
         }
     }

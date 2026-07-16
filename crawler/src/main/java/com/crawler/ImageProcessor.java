@@ -27,12 +27,12 @@ public class ImageProcessor {
         Elements images = doc.select("img"); // imgタグを全て取得
 
         //画像のダウンロードと書き換え
-        System.out.println("---[画像]---");
+        //System.out.println("---[画像]---");
         images.parallelStream().forEach(img -> {
             String imageUrl = img.absUrl("src"); // 絶対URLを取得
             if (imageUrl.isEmpty() || imageUrl.startsWith("data:")) 
             {
-                System.out.println("srcが空、もしくはdata URIのためスキップ: " + imageUrl);
+                //System.out.println("srcが空、もしくはdata URIのためスキップ: " + imageUrl);
                 return; // srcが空、もしくはdata URIの場合はスキップ
             }
 
@@ -42,12 +42,12 @@ public class ImageProcessor {
             String localFileName = "image_" + Math.abs(imageUrl.hashCode()) + ext; // ローカルファイル名を生成
             Path localFilePath = Paths.get(saveDir, localFileName); // ローカルファイルのパスを生成
 
-            System.out.println("IMAGE [" + Math.abs(imageUrl.hashCode()) + "] ダウンロード中: " + imageUrl);
+            //System.out.println("IMAGE [" + Math.abs(imageUrl.hashCode()) + "] ダウンロード中: " + imageUrl);
             boolean success = FileDownloader.downloadFile(imageUrl, localFilePath); // 画像をダウンロードしてローカルに保存
 
             if (success) {
                 //HTML内の src をローカルパスに書き換え
-                System.out.println("ダウンロード成功: " + localFilePath + " に保存");
+                //System.out.println("ダウンロード成功: " + localFilePath + " に保存");
                 synchronized (doc) { // 同期化してスレッドセーフにする
                     img.attr("src", "images/" + localFileName);
                 }
