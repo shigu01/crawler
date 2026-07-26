@@ -143,15 +143,17 @@ public class CrawlController {
         Path currentFolder = currentHtmlPath.getParent(); // 今のHTMLが置かれているフォルダ
 
         links.parallelStream().forEach(link -> {
-            String nextUrl = link.absUrl("href");
+            try {
+                String nextUrl = link.absUrl("href");
 
-            if (nextUrl.contains("#")) {
-                nextUrl = nextUrl.substring(0, nextUrl.indexOf("#")); // アンカーリンクを削除
-            }
+                if (nextUrl.contains("#")) {
+                    nextUrl = nextUrl.substring(0, nextUrl.indexOf("#")); // アンカーリンクを削除
+                }
 
-            if (nextUrl.isEmpty()) return; // hrefが空の場合はスキップ
-
-            //if (nextUrl.contains(targetDomain)) {
+                if (nextUrl.isEmpty() || (!nextUrl.startsWith("http://") && !nextUrl.startsWith("https://"))) {
+                    return;
+                }
+            
                 Path nextHtmlPath = getLocalHtmlPath(nextUrl);
                 Path relativePath = currentFolder.relativize(nextHtmlPath); // 現在のHTMLから見た、次のHTMLへの相対パスを計算
                 
@@ -165,7 +167,9 @@ public class CrawlController {
 
                 // 次のページのクローリングへ進む
                 crawl(nextUrl, currentDepth + 1, maxDepth);
-            //}
+            } catch (Exception e) {
+                //System.out.println("不正なURLまたは処理エラーのためスキップ" + e.getMessage());
+            }
         });
     }
 }
