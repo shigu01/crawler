@@ -2,13 +2,13 @@ package com.crawler;
 
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Set;
 
 public class CrawlController {
@@ -16,6 +16,12 @@ public class CrawlController {
 
     //private final String targetDomain; // 外部サイトへのリンクを判断するためのドメイン情報
     private final String baseOutputDir = "crawl_output2"; // 全データ保存先ルート
+
+    private final List<BaseProcessor> processors = List.of(
+        new ImageProcessor(),
+        new CssProcessor(),
+        new JsProcessor()
+    );
 
     public CrawlController(String startUrl) {
         // 開始URLからドメインを抜き出して記憶
@@ -44,10 +50,10 @@ public class CrawlController {
             Path pageDir = htmlPath.getParent(); // 親フォルダのパスを取得
             Files.createDirectories(pageDir);
 
-            doc.select("picture > source").remove();
-            doc.select("img[srcset]").removeAttr("srcset");
+            //doc.select("picture > source").remove();
+            //doc.select("img[srcset]").removeAttr("srcset");
 
-            for (Element img : doc.select("img")) {
+            /*for (Element img : doc.select("img")) {
                 String realImageUrl = "";
                 
                 // 遅延読み込み属性をすべて網羅
@@ -71,17 +77,14 @@ public class CrawlController {
                 if (!realImageUrl.isEmpty()) {
                     img.attr("src", realImageUrl);
                 }
-            }
+            }*/
 
             // 画像、CSS、JSの処理
-            new ImageProcessor(pageDir.resolve("images").toString()).processImage(doc);
-            new CssProcessor(pageDir.resolve("css").toString()).processCss(doc);
-            new JsProcessor(pageDir.resolve("js").toString()).processJs(doc);
+            for (BaseProcessor processor : processors) {
+                processor.process(doc, pageDir);
+            }
 
             crawlAndRewriteLinks(doc, url, currentDepth, maxDepth); // リンクの書き換えと次のページのクローリング
-
-            //doc.select("script").remove();
-            doc.select("a[onclick]").removeAttr("onclick");
         
             // このページのHTMLを保存
             System.out.println("HTMLを保存中: " + htmlPath);
