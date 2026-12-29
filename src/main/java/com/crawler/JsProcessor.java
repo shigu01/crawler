@@ -30,8 +30,6 @@ public class JsProcessor extends BaseProcessor {
 
     @Override
     protected void postProcess(Document doc) {
-        //doc.select("script").remove();
         doc.select("a[onclick]").removeAttr("onclick");
     }
-    
 }

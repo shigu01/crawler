@@ -23,6 +23,6 @@ public class ImageProcessor extends BaseProcessor {
 
     @Override
     protected String getExtension(String url) {
-        return FileExtention.IdentifyFileExtention(url);
+        return FileExtension.getExtension(url);
     }
 }

@@ -3,30 +3,27 @@ package com.crawler;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
+
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class CrawlController {
-    private final Set<String> visitedUrls = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final String BASE_OUTPUT_DIR = "crawl_output2";
 
-    //private final String targetDomain; // 外部サイトへのリンクを判断するためのドメイン情報
-    private final String baseOutputDir = "crawl_output2"; // 全データ保存先ルート
+    private final Set<String> visitedUrls = ConcurrentHashMap.newKeySet();
 
     private final List<BaseProcessor> processors = List.of(
         new ImageProcessor(),
         new CssProcessor(),
         new JsProcessor()
     );
-
-    public CrawlController(String startUrl) {
-        // 開始URLからドメインを抜き出して記憶
-        //this.targetDomain = getDomain(startUrl);
-    }
 
     public void start(String startUrl, int maxDepth) {
         System.out.println("クローリングを開始します。最大階層: " + maxDepth);
@@ -38,7 +35,6 @@ public class CrawlController {
         if (currentDepth > maxDepth) return; // 深さ制限を超えたら終了
         if (visitedUrls.contains(url)) return; // すでに訪問したURLはスキップ
         visitedUrls.add(url); // 訪問済みURLに追加
-        //if (!url.contains(targetDomain)) return; // 外部サイトへのリンクはスキップ
 
         System.out.println("[" + currentDepth + "/" + maxDepth + "] クローリング中: " + url);
 
@@ -50,42 +46,13 @@ public class CrawlController {
             Path pageDir = htmlPath.getParent(); // 親フォルダのパスを取得
             Files.createDirectories(pageDir);
 
-            //doc.select("picture > source").remove();
-            //doc.select("img[srcset]").removeAttr("srcset");
-
-            /*for (Element img : doc.select("img")) {
-                String realImageUrl = "";
-                
-                // 遅延読み込み属性をすべて網羅
-                String[] lazyAttributes = {"data-original", "data-src", "data-lazy-src", "lazy-src", "data-src-retina", "data-lazy"};
-                for (String attr : lazyAttributes) {
-                    if (img.hasAttr(attr)) {
-                        if (realImageUrl.isEmpty()) {
-                            realImageUrl = img.absUrl(attr); // 最初の有効なURLを取得
-                        }
-                        // 後からJavaScriptがローカルパスを上書きしてリンク切れを起こすのを防ぐため、属性ごと削除する
-                        img.removeAttr(attr); 
-                    }
-                }
-                
-                // どの属性も無ければ、通常のsrcを取得
-                if (realImageUrl.isEmpty() && img.hasAttr("src")) {
-                    realImageUrl = img.absUrl("src");
-                }
-                
-                // 本物のURLをsrc属性にセット
-                if (!realImageUrl.isEmpty()) {
-                    img.attr("src", realImageUrl);
-                }
-            }*/
-
             // 画像、CSS、JSの処理
             for (BaseProcessor processor : processors) {
                 processor.process(doc, pageDir);
             }
 
             crawlAndRewriteLinks(doc, url, currentDepth, maxDepth); // リンクの書き換えと次のページのクローリング
-        
+
             // このページのHTMLを保存
             System.out.println("HTMLを保存中: " + htmlPath);
             Files.writeString(htmlPath, doc.outerHtml(), StandardCharsets.UTF_8);
@@ -96,21 +63,9 @@ public class CrawlController {
         }
     }
 
-    /*private String getDomain(String urlStr) {
-        try {
-            java.net.URI uri = new java.net.URI(urlStr); // URLをURIに変換
-            String host = uri.getHost(); // ドメイン部分を取得
-            
-            return host != null ? host : "";
-        } catch (java.net.URISyntaxException e) {
-            // URLの形式がおかしい場合は空文字を返す
-            return "";
-        }
-    }*/
-
     private Path getLocalHtmlPath(String urlStr) {
         try {
-            java.net.URI uri = new java.net.URI(urlStr); // URLをURIに変換
+            URI uri = new URI(urlStr); // URLをURIに変換
             String host = uri.getHost(); // ドメイン部分を取得
             if (host == null) {
                 host = "unknown_domain"; // ドメインが取得できない場合のデフォルト値
@@ -132,16 +87,16 @@ public class CrawlController {
                 pathStr = pathStr.substring(1);
             }
 
-            return Paths.get(baseOutputDir, host, pathStr); // ベースディレクトリとURLのパスを組み合わせてローカルの保存先パスを生成
+            return Paths.get(BASE_OUTPUT_DIR, host, pathStr); // ベースディレクトリとURLのパスを組み合わせてローカルの保存先パスを生成
 
         } catch (Exception e) {
-            return Paths.get(baseOutputDir, "error", "error.html");
+            return Paths.get(BASE_OUTPUT_DIR, "error", "error.html");
         }
     }
 
     private void crawlAndRewriteLinks(Document doc, String currentUrl, int currentDepth, int maxDepth) {
         Elements links = doc.select("a[href]");
-        
+
         Path currentHtmlPath = getLocalHtmlPath(currentUrl);
         Path currentFolder = currentHtmlPath.getParent(); // 今のHTMLが置かれているフォルダ
 
@@ -156,10 +111,10 @@ public class CrawlController {
                 if (nextUrl.isEmpty() || (!nextUrl.startsWith("http://") && !nextUrl.startsWith("https://"))) {
                     return;
                 }
-            
+
                 Path nextHtmlPath = getLocalHtmlPath(nextUrl);
                 Path relativePath = currentFolder.relativize(nextHtmlPath); // 現在のHTMLから見た、次のHTMLへの相対パスを計算
-                
+
                 // Windows環境のバックスラッシュ(\)を、Web標準のスラッシュ(/)に変換
                 String relativeUrlStr = relativePath.toString().replace("\\", "/");
 
@@ -171,7 +126,7 @@ public class CrawlController {
                 // 次のページのクローリングへ進む
                 crawl(nextUrl, currentDepth + 1, maxDepth);
             } catch (Exception e) {
-                //System.out.println("不正なURLまたは処理エラーのためスキップ" + e.getMessage());
+                // このリンクの処理に失敗しても、他のリンクの巡回は続ける。
             }
         });
     }

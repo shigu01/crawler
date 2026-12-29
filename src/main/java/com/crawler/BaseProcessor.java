@@ -2,6 +2,7 @@ package com.crawler;
 
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,7 +49,7 @@ public abstract class BaseProcessor {
             }
         });
         // HTML全体に対する後処理（必要に応じて子クラスでオーバーライド）
-        postProcess(doc); 
+        postProcess(doc);
     }
 
     // 子クラスで必ず実装する差分メソッド
