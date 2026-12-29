@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 50" width="320" height="200" shape-rendering="crispEdges">
+  <title>輪のある惑星とレース艇</title>
+  <path fill="#241b55" d="M0 0h80v50H0z"/>
+  <path fill="#392579" d="M0 28h9v-4h10v-4h9v-4h12v-4h11V8h10V5h12V2h7v20H69v4H58v4H47v4H34v4H22v4H9v4H0z"/>
+  <path fill="#9671e9" d="M0 39h9v-2h7v-3h6v2h-5v3H9v1H0zm61-23h6v-3h8v-2h5v2h-4v2h-7v2h-8zM6 4h1v1H6zm13 12h2v1h-2zm53 17h2v2h-2zm-45 9h2v2h-2z"/>
+  <path fill="#fff1b7" d="M12 8h1v3h3v1h-3v3h-1v-3H9v-1h3zm51 19h1v2h2v1h-2v2h-1v-2h-2v-1h2zM39 4h1v1h-1zm28 2h1v1h-1zM6 23h2v2H6zm16-17h1v1h-1zm50 35h1v1h-1zm-34 3h1v1h-1z"/>
+  <path fill="#ad56cc" d="M40 9h11v2h4v3h3v4h2v10h-2v5h-4v3h-4v2H39v-2h-4v-3h-3v-4h-2V18h2v-4h4v-3h4z"/>
+  <path fill="#ff8297" d="M40 9h11v2h4v3h3v3h-8v3H39v3h-9v-5h2v-4h4v-3h4zM36 25h10v-2h7v2h-6v3H36z"/>
+  <path fill="#ffcd86" d="M40 11h10v2h-7v2h-8v-1h1v-2h4z"/>
+  <path fill="#ffbb62" d="M22 31h7v-2h8v-2h7v-2h7v-3h7v-3h6v-2h5v3h-3v2h-5v3h-7v2h-5v2h-7v2h-7v2H22z"/>
+  <path fill="#4ce6f3" d="M2 42h8v-3h6v-3h5v-2h6v4h-5v2h-8v2h-4v2H2z"/>
+  <path fill="#f8fcff" d="M17 31h10v-2h6v-2h6v-2h5v3h-3v3h-5v3h-6v3h-9v-3h-4z"/>
+  <path fill="#ff536d" d="M18 30h6v-3h3v6h-9zm7 7h5v-2h4v3h-3v2h-6zm10-8h5v2h-5z"/>
+</svg>
