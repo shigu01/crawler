@@ -6,6 +6,7 @@ import org.jsoup.select.Elements;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
 
 public abstract class BaseProcessor {
     protected final String folderName;
@@ -15,12 +16,12 @@ public abstract class BaseProcessor {
     }
 
     // 共通の処理フロー
-    public void process(Document doc, Path pageDir) {
+    public void process(Document doc, Path pageDir, FileDownloader downloader) {
         Path saveDir = pageDir.resolve(folderName);
         try {
             Files.createDirectories(saveDir);
         } catch (IOException e) {
-            System.out.println(folderName + "フォルダの作成に失敗: " + e.getMessage() + "\n");
+            System.err.println(saveDir + "フォルダの作成に失敗: " + e.getMessage() + "\n");
             return;
         }
 
@@ -32,19 +33,17 @@ public abstract class BaseProcessor {
                 return;
             }
 
-            String ext = getExtension(url);
-            String localFileName = getFilePrefix() + Math.abs(url.hashCode()) + ext;
-            Path localFilePath = saveDir.resolve(localFileName);
+            int hash = url.indexOf('#');
+            String fragment = hash < 0 ? "" : url.substring(hash);
+            String resource = hash < 0 ? url : url.substring(0, hash);
+            Optional<Path> saved = downloader.downloadFile(resource, saveDir, getFilePrefix(), getExtension(resource));
+            if (saved.isPresent()) {
+                Path path = saved.get();
+                postDownloadProcess(url, path, path.getParent(), downloader);
 
-            boolean success = FileDownloader.downloadFile(url, localFilePath);
-
-            if (success) {
-                // ダウンロード後の個別処理（必要に応じて子クラスでオーバーライド）
-                postDownloadProcess(url, localFilePath, saveDir);
-
-                // HTML内の属性をローカルパスに書き換え
+                // 別ページで保存済みの素材も、現在のページからの相対パスで参照する。
                 synchronized (doc) {
-                    element.attr(getUrlAttribute(), folderName + "/" + localFileName);
+                    element.attr(getUrlAttribute(), pageDir.relativize(path).toString().replace('\\', '/') + fragment);
                 }
             }
         });
@@ -64,7 +63,7 @@ public abstract class BaseProcessor {
     }
 
     // ダウンロード完了後の追加処理用フックメソッド
-    protected void postDownloadProcess(String originalUrl, Path localFilePath, Path saveDir) {
+    protected void postDownloadProcess(String originalUrl, Path localFilePath, Path saveDir, FileDownloader downloader) {
     }
 
     protected void postProcess(Document doc) {

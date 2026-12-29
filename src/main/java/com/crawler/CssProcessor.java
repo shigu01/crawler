@@ -4,10 +4,15 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class CssProcessor extends BaseProcessor {
+
+    private final Set<Path> processed = ConcurrentHashMap.newKeySet();
 
     public CssProcessor() {
         super("css");
@@ -34,7 +39,8 @@ public class CssProcessor extends BaseProcessor {
     }
 
     @Override
-    protected void postDownloadProcess(String cssUrl, Path localFilePath, Path saveDir) {
+    protected void postDownloadProcess(String cssUrl, Path localFilePath, Path saveDir, FileDownloader downloader) {
+        if (!processed.add(localFilePath)) return; // 共有するCSSの書き換えは1回だけ
         try {
             String cssContent = Files.readString(localFilePath, StandardCharsets.UTF_8);
 
@@ -49,7 +55,7 @@ public class CssProcessor extends BaseProcessor {
                 String extractedUrl = matcher.group(1).trim(); //不要な空白を削除
 
                 // data:URI（Base64などの埋め込みデータ）はダウンロード不要なのでスキップ
-                if (extractedUrl.startsWith("data:")) {
+                if (extractedUrl.isEmpty() || extractedUrl.startsWith("#") || extractedUrl.startsWith("data:")) {
                     matcher.appendReplacement(modifiedCss, Matcher.quoteReplacement(matcher.group(0)));
                     continue;
                 }
@@ -58,19 +64,20 @@ public class CssProcessor extends BaseProcessor {
                     // 相対URLを絶対URLに変換
                     String absoluteAssetUrl = baseUri.resolve(extractedUrl).toString();
 
-                    // アセット用のローカルファイル名を生成
-                    String assetFileName = "asset_" + Math.abs(absoluteAssetUrl.hashCode()) + FileExtension.getExtension(absoluteAssetUrl);
-                    Path assetLocalPath = saveDir.resolve(assetFileName);
-
-                    if (FileDownloader.downloadFile(absoluteAssetUrl, assetLocalPath)) {
-                        // ダウンロードに成功したら、CSS内のパスを同じフォルダ内のローカル名に書き換える
-                        String replacement = "url('" + assetFileName + "')";
+                    int hash = absoluteAssetUrl.indexOf('#');
+                    String fragment = hash < 0 ? "" : absoluteAssetUrl.substring(hash);
+                    if (hash >= 0) absoluteAssetUrl = absoluteAssetUrl.substring(0, hash);
+                    Optional<Path> saved = downloader.downloadFile(absoluteAssetUrl, saveDir, "asset_",
+                        FileExtension.getExtension(absoluteAssetUrl));
+                    if (saved.isPresent()) {
+                        String relative = saveDir.relativize(saved.get()).toString().replace('\\', '/');
+                        String replacement = "url('" + relative + fragment + "')";
                         matcher.appendReplacement(modifiedCss, Matcher.quoteReplacement(replacement));
                     } else {
                         matcher.appendReplacement(modifiedCss, Matcher.quoteReplacement(matcher.group(0)));
                     }
                 } catch (Exception e) {
-                    // URLの変換や保存に失敗した場合は元のままにしておく
+                    System.err.println("CSS内の参照処理失敗: " + extractedUrl + " (" + e + ")");
                     matcher.appendReplacement(modifiedCss, Matcher.quoteReplacement(matcher.group(0)));
                 }
             }
@@ -80,7 +87,7 @@ public class CssProcessor extends BaseProcessor {
             Files.writeString(localFilePath, modifiedCss.toString(), StandardCharsets.UTF_8);
 
         } catch (Exception e) {
-            // CSSの解析に失敗した場合も、他のファイルの処理を続ける。
+            System.err.println("CSS書き換え失敗: " + cssUrl + " (" + e + ")");
         }
     }
 }
