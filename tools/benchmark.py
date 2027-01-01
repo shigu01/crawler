@@ -1,4 +1,4 @@
-"""同梱サイトで逐次版と並列版を比較する。必要なものは JDK 25、jsoup、Python 3.10 以上。"""
+"""同梱サイトで逐次版と並列版を比較する。必要なものは JDK 21 以上、jsoup、Python 3.10 以上。"""
 
 from collections import Counter
 from functools import partial
@@ -14,7 +14,9 @@ from time import sleep
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "sample-site"
-JSOUP = Path.home() / ".m2/repository/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar"
+JSOUP = ROOT / "target/lib/jsoup-1.18.3.jar"
+if not JSOUP.is_file():
+    JSOUP = Path.home() / ".m2/repository/org/jsoup/jsoup/1.18.3/jsoup-1.18.3.jar"
 MODES = ("逐次", "並列")
 TRIALS = 5
 PAGES = ["/", "/about.html", "/guide/index.html", "/guide/tips.html",
@@ -58,7 +60,7 @@ def compile_variant(work, mode):
         (src / file.name).write_text(text, encoding="utf-8")
     if changed != ["BaseProcessor.java", "CrawlController.java"]:
         raise RuntimeError(f"並列処理の箇所が変わりました。比較条件を確認してください。{changed}")
-    subprocess.run([jdk("javac"), "--release", "25", "-encoding", "UTF-8",
+    subprocess.run([jdk("javac"), "-encoding", "UTF-8",
                     "-cp", JSOUP, "-d", classes, *src.glob("*.java")], check=True)
     return os.pathsep.join([str(classes), str(JSOUP)])
 
@@ -103,7 +105,7 @@ def compare(server, work, classpaths, delay):
 
 def main():
     if not JSOUP.is_file():
-        raise SystemExit(f"先に mvn compile で jsoup を取得してください。{JSOUP}")
+        raise SystemExit("先に README のデモを実行して jsoup を取得してください。")
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         classpaths = {mode: compile_variant(work, mode) for mode in MODES}
